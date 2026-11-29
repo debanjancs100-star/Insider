@@ -4,7 +4,7 @@ import { SiteFooter } from '../components/SiteFooter';
 import { ProjectCard } from '../components/ProjectCard';
 import { api } from '../lib/amplify';
 import { useAsync } from '../lib/hooks';
-import { SylvaHero } from '../shaders/landing-pages/LandingPages';
+import { LandingPageFrame } from '../shaders/landing-pages/LandingPageFrame';
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -28,16 +28,10 @@ export default function Home() {
       {/* ── SylvaHero full-viewport hero ── */}
       <section className="relative h-screen min-h-[600px] border-b border-border">
         {/* Three.js living-green world fills the entire hero area */}
-        <SylvaHero
-          variant="living-green"
-          headingFont="lexend"
-          bodyFont="lexend"
-          headingWeight="300"
-          bodyWeight="300"
-          primaryColor="#ffffff"
-          headingSize={63}
-          bodySize={16.5}
-          headingLetterSpacing={-0.006}
+        <LandingPageFrame
+          title="Sylva — Into the living world"
+          sourceUrl="/landing-pages/inner-green-3d.html"
+          backgroundCanvasSelector="#scene"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
         />
 

@@ -20,7 +20,7 @@ frontend:
   redirects:
     - source: '/<*>'
       target: '/index.html'
-      status: '200'
+      status: '404-200'
   cache:
     paths:
       - .npm/**/*
