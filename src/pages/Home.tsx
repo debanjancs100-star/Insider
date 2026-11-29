@@ -4,6 +4,7 @@ import { SiteFooter } from '../components/SiteFooter';
 import { ProjectCard } from '../components/ProjectCard';
 import { api } from '../lib/amplify';
 import { useAsync } from '../lib/hooks';
+import { SylvaHero } from '../shaders/landing-pages/LandingPages';
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -17,55 +18,77 @@ function Stat({ label, value }: { label: string; value: string }) {
 export default function Home() {
   const { data, loading, error } = useAsync(() => api.listPublished(), []);
   const projects = Array.isArray(data) ? data : [];
-  // Real figures derived from the data (the original shipped hard-coded "12" and "8").
   const developers = new Set(projects.map((p) => p.developerSlug ?? p.developer).filter(Boolean)).size;
   const verified = new Set(projects.filter((p) => p.developerVerified).map((p) => p.developerSlug)).size;
 
   return (
     <div className="min-h-screen">
       <title>INSIDER — Architectural marketplace for off-plan real estate</title>
-      <SiteNav />
 
-      <section className="relative border-b border-border overflow-hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px]">
-          <div className="relative min-h-[80vh] flex flex-col justify-between p-6 md:p-10 bg-gradient-to-br from-card via-surface to-surface">
-            <p className="text-brand text-xs font-bold uppercase tracking-[0.3em]">Marketplace of Building Intent</p>
-            <div>
-              <h1 className="text-6xl md:text-8xl lg:text-9xl leading-[0.9] font-serif italic font-normal tracking-tight max-w-4xl">
-                Preview the buildings <br /> that don't yet exist.
-              </h1>
-              <p className="max-w-md text-white/80 mt-8 text-sm leading-relaxed">
-                INSIDER is the curated marketplace for pre-construction developments. Explore floor plans in 3D, launch full walkthroughs, and reserve residences before the crane leaves the site.
-              </p>
-              <div className="flex flex-wrap gap-3 mt-10">
-                <a href="#marketplace" className="px-6 py-3 bg-brand text-white text-xs uppercase tracking-[0.2em] font-bold hover:brightness-110 transition-all">Browse Marketplace</a>
-                <Link to="/developers" className="px-6 py-3 border border-white/40 text-xs uppercase tracking-[0.2em] font-bold hover:bg-white hover:text-black transition-all">For Developers</Link>
-              </div>
-            </div>
+      {/* ── SylvaHero full-viewport hero ── */}
+      <section className="relative h-screen min-h-[600px] border-b border-border">
+        {/* Three.js living-green world fills the entire hero area */}
+        <SylvaHero
+          variant="living-green"
+          headingFont="lexend"
+          bodyFont="lexend"
+          headingWeight="300"
+          bodyWeight="300"
+          primaryColor="#ffffff"
+          headingSize={63}
+          bodySize={16.5}
+          headingLetterSpacing={-0.006}
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        />
+
+        {/* INSIDER overlay — nav + headline over the 3D world */}
+        <div className="relative z-10 flex flex-col h-full pointer-events-none">
+          <div className="pointer-events-auto">
+            <SiteNav />
           </div>
 
-          <aside className="bg-card p-6 border-l border-border flex flex-col justify-between">
-            <div>
-              <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">LIVE INDEX</span>
-              <div className="my-6 border-t border-border" />
-              <div className="grid grid-cols-2 gap-6">
-                <Stat label="Active listings" value={String(projects.length)} />
+          <div className="flex-1 flex flex-col justify-between p-6 md:p-10">
+            {/* Headline */}
+            <div className="mt-auto pointer-events-auto">
+              <p className="text-brand text-xs font-bold uppercase tracking-[0.3em] mb-4"
+                 style={{ textShadow: '0 1px 8px rgba(0,0,0,0.6)' }}>
+                Marketplace of Building Intent
+              </p>
+              <h1 className="text-5xl md:text-7xl lg:text-8xl leading-[0.9] font-serif italic font-normal tracking-tight max-w-3xl mb-6"
+                  style={{ textShadow: '0 2px 20px rgba(0,0,0,0.5)' }}>
+                Preview the buildings that don't yet exist.
+              </h1>
+              <p className="max-w-md text-white/80 text-sm leading-relaxed mb-8"
+                 style={{ textShadow: '0 1px 8px rgba(0,0,0,0.6)' }}>
+                The curated marketplace for pre-construction developments. Explore floor plans in 3D, launch full walkthroughs, and reserve residences before the crane leaves the site.
+              </p>
+              <div className="flex flex-wrap gap-3 pb-10">
+                <a href="#marketplace"
+                   className="px-6 py-3 bg-brand text-white text-xs uppercase tracking-[0.2em] font-bold hover:brightness-110 transition-all">
+                  Browse Marketplace
+                </a>
+                <Link to="/developers"
+                      className="px-6 py-3 border border-white/60 bg-black/20 backdrop-blur-sm text-xs uppercase tracking-[0.2em] font-bold hover:bg-white hover:text-black transition-all">
+                  For Developers
+                </Link>
+              </div>
+            </div>
+
+            {/* Live index strip — bottom-right */}
+            <div className="self-end pointer-events-auto bg-black/40 backdrop-blur-md border border-white/10 p-5 rounded-sm min-w-[200px] mb-10">
+              <span className="text-[9px] uppercase tracking-widest text-white/50 font-medium block mb-3">Live Index</span>
+              <div className="grid grid-cols-2 gap-4">
+                <Stat label="Listings" value={String(projects.length)} />
                 <Stat label="Developers" value={String(developers)} />
-                <Stat label="With 3D models" value={String(projects.filter((p) => p.hasModel).length)} />
+                <Stat label="3D models" value={String(projects.filter((p) => p.hasModel).length)} />
                 <Stat label="Verified" value={String(verified)} />
               </div>
             </div>
-            <div>
-              <div className="my-6 border-t border-border" />
-              <p className="text-xs text-muted-foreground mb-4">
-                Every listing is uploaded by the developer who owns it. Buyers browse — only the developer can update pricing, 3D models, and walkthrough access.
-              </p>
-              <Link to="/pricing" className="text-xs text-brand uppercase tracking-widest font-bold hover:underline">Read the developer covenant →</Link>
-            </div>
-          </aside>
+          </div>
         </div>
       </section>
 
+      {/* ── Trust pillars ── */}
       <section className="p-6 md:p-10 border-b border-border grid grid-cols-1 md:grid-cols-3 gap-8">
         {[
           { n: '01', t: 'Verified developer', d: 'Every account is reviewed. Only the project owner can post, update, or replace assets.' },
@@ -80,6 +103,7 @@ export default function Home() {
         ))}
       </section>
 
+      {/* ── Marketplace grid ── */}
       <section id="marketplace" className="p-6 md:p-10 border-b border-border">
         <div className="flex items-end justify-between mb-8">
           <div>
@@ -96,7 +120,10 @@ export default function Home() {
           <div className="border border-dashed border-border p-16 text-center">
             <p className="text-brand text-[10px] uppercase tracking-[0.3em] font-bold mb-4">Opening soon</p>
             <h3 className="text-3xl md:text-4xl font-serif italic mb-6 max-w-xl mx-auto">Be the first company to publish a project.</h3>
-            <Link to="/developers" className="inline-block px-6 py-3 bg-brand text-white text-xs uppercase tracking-[0.2em] font-bold hover:brightness-110 transition-all">List your project</Link>
+            <Link to="/developers"
+                  className="inline-block px-6 py-3 bg-brand text-white text-xs uppercase tracking-[0.2em] font-bold hover:brightness-110 transition-all">
+              List your project
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -104,6 +131,7 @@ export default function Home() {
           </div>
         )}
       </section>
+
       <SiteFooter />
     </div>
   );

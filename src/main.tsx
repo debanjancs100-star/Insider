@@ -6,6 +6,7 @@ import { Toaster } from 'sonner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthProvider } from './lib/auth';
 import App from './App';
+import './shaders/threeui.css';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(
