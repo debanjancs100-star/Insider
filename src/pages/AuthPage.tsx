@@ -73,49 +73,61 @@ export default function AuthPage() {
 
   const heading = mode === 'confirm' ? 'Confirm email' : mode === 'signin' ? 'Sign in' : role === 'developer' ? 'Developer sign up' : 'Create your account';
   const sub = mode === 'signin' ? 'Welcome back' : mode === 'confirm' ? 'One last step' : role === 'developer' ? 'Publish your first project' : 'Browse verified developments';
-  const tab = (r: Role) => `flex-1 py-3 text-[10px] uppercase tracking-widest font-bold transition-all ${role === r ? 'bg-brand text-white' : 'text-muted-foreground hover:text-white'}`;
+  const tab = (r: Role) =>
+    `flex-1 py-2.5 rounded-[10px] text-[10px] uppercase tracking-[0.16em] font-medium transition-all cursor-pointer ${
+      role === r ? 'bg-[#f2f3ef] text-[#23261f] shadow-sm' : 'text-white/60 hover:text-white'
+    }`;
 
   return (
     <div className="min-h-screen">
       <title>Sign in — INSIDER</title>
       <SiteNav />
-      <div className="p-6 md:p-16 max-w-md mx-auto">
-        <p className="text-brand text-xs font-bold uppercase tracking-[0.3em] mb-4">{sub}</p>
-        <h1 className="text-4xl font-serif italic mb-8">{heading}</h1>
+      <div className="px-6 py-12 md:py-16 max-w-md mx-auto">
+        <div className="sylva-dock p-8 md:p-9 rounded-[28px]">
+          <p className="text-[#b7cca8] text-[11px] font-medium uppercase tracking-[0.22em] mb-3">{sub}</p>
+          <h1 className="text-3xl md:text-4xl font-light tracking-tight mb-8">{heading}</h1>
 
-        {mode === 'signup' && (
-          <div className="flex border border-border mb-6">
-            <button type="button" onClick={() => setRole('company')} className={tab('company')}>I'm a buyer</button>
-            <button type="button" onClick={() => setRole('developer')} className={tab('developer')}>I'm a developer</button>
-          </div>
-        )}
-        {mode === 'signup' && role === 'developer' && (
-          <div className="mb-6 p-4 border border-border bg-card text-xs text-muted-foreground leading-relaxed">
-            Developer accounts are invite-only. Enter the code handed to you by INSIDER. Without a valid code your account is created as a buyer.
-          </div>
-        )}
-
-        <form onSubmit={submit} className="space-y-4">
-          {mode === 'confirm' ? (
-            <Field label="Confirmation code" value={code} onChange={setCode} required />
-          ) : (
-            <>
-              {mode === 'signup' && <Field label={role === 'developer' ? 'Company name' : 'Your name or company'} value={company} onChange={setCompany} required />}
-              {mode === 'signup' && role === 'developer' && <Field label="Developer invite code" value={invite} onChange={setInvite} placeholder="Handed to you by INSIDER" required />}
-              <Field label="Email" type="email" value={email} onChange={setEmail} required />
-              <Field label="Password" type="password" value={password} onChange={setPassword} required minLength={8} />
-            </>
+          {mode === 'signup' && (
+            <div className="flex gap-1 p-1 rounded-[14px] bg-white/[0.04] border border-white/10 mb-6">
+              <button type="button" onClick={() => setRole('company')} className={tab('company')}>I'm a buyer</button>
+              <button type="button" onClick={() => setRole('developer')} className={tab('developer')}>I'm a developer</button>
+            </div>
           )}
-          <button type="submit" disabled={loading} className="w-full py-3 bg-brand text-white text-xs uppercase tracking-widest font-bold hover:brightness-110 transition-all disabled:opacity-50">
-            {loading ? '…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Confirm'}
-          </button>
-        </form>
+          {mode === 'signup' && role === 'developer' && (
+            <div className="mb-6 p-4 rounded-[14px] border border-white/10 bg-[#242821]/70 text-xs font-light text-white/70 leading-relaxed">
+              Developer accounts are invite-only. Enter the code handed to you by INSIDER. Without a valid code your account is created as a buyer.
+            </div>
+          )}
 
-        {mode !== 'confirm' && (
-          <button onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')} className="mt-6 text-xs text-muted-foreground hover:text-white transition-colors">
-            {mode === 'signin' ? 'Need an account? Sign up →' : '← Already have one? Sign in'}
-          </button>
-        )}
+          <form onSubmit={submit} className="space-y-4">
+            {mode === 'confirm' ? (
+              <Field label="Confirmation code" value={code} onChange={setCode} required />
+            ) : (
+              <>
+                {mode === 'signup' && <Field label={role === 'developer' ? 'Company name' : 'Your name or company'} value={company} onChange={setCompany} required />}
+                {mode === 'signup' && role === 'developer' && <Field label="Developer invite code" value={invite} onChange={setInvite} placeholder="Handed to you by INSIDER" required />}
+                <Field label="Email" type="email" value={email} onChange={setEmail} required />
+                <Field label="Password" type="password" value={password} onChange={setPassword} required minLength={8} />
+              </>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="sylva-liquid-pill w-full py-3.5 text-xs uppercase tracking-[0.16em] font-medium disabled:opacity-50 cursor-pointer mt-2"
+            >
+              {loading ? '…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Confirm'}
+            </button>
+          </form>
+
+          {mode !== 'confirm' && (
+            <button
+              onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
+              className="mt-6 text-xs font-light text-white/60 hover:text-white transition-colors cursor-pointer"
+            >
+              {mode === 'signin' ? 'Need an account? Sign up →' : '← Already have one? Sign in'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -19,38 +19,72 @@ export default function Dashboard() {
     <div className="min-h-screen">
       <title>Dashboard — INSIDER</title>
       <SiteNav />
-      <div className="p-6 md:p-8">
-        <div className="flex items-end justify-between mb-8">
+      <div className="max-w-[1440px] mx-auto px-6 md:px-10 py-10">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div>
-            <p className="text-brand text-xs font-bold uppercase tracking-[0.3em] mb-2">Developer Studio</p>
-            <h1 className="text-4xl font-serif italic">Your projects</h1>
+            <p className="text-[#b7cca8] text-[11px] font-medium uppercase tracking-[0.22em] mb-2">Developer Studio</p>
+            <h1 className="text-4xl font-light tracking-tight">Your projects</h1>
           </div>
-          <button onClick={() => nav('/projects/new')} className="px-5 py-3 bg-brand text-white text-xs uppercase tracking-widest font-bold hover:brightness-110 transition-all">+ New listing</button>
+          <button
+            onClick={() => nav('/projects/new')}
+            className="sylva-liquid-pill px-6 py-3 text-xs uppercase tracking-[0.16em] font-medium cursor-pointer"
+          >
+            + New listing
+          </button>
         </div>
-        <div className="bg-card border border-border p-4 mb-8 text-xs text-muted-foreground">Your developer access is managed by INSIDER. Listings are unlimited and included with your invite.</div>
-        <Link to="/profile" className="inline-block mb-8 text-xs uppercase tracking-widest text-muted-foreground hover:text-white transition-colors">→ Edit company profile</Link>
+
+        <div className="sylva-dock p-5 rounded-[18px] mb-6 flex flex-wrap items-center justify-between gap-4 text-xs font-light text-white/70">
+          <span>Your developer access is managed by INSIDER. Listings are unlimited and included with your invite.</span>
+          <Link to="/profile" className="text-[11px] uppercase tracking-[0.16em] text-[#b7cca8] hover:text-white transition-colors font-medium">
+            → Edit company profile
+          </Link>
+        </div>
 
         {error ? (
-          <div className="border border-border p-10 text-center text-sm text-muted-foreground">{error.message}</div>
+          <div className="sylva-dock p-10 rounded-[22px] text-center text-sm text-white/65">{error.message}</div>
         ) : loading ? (
-          <p className="text-center text-muted-foreground p-10 text-xs uppercase tracking-widest">Loading…</p>
+          <p className="text-center text-white/55 p-10 text-xs uppercase tracking-[0.18em]">Loading…</p>
         ) : projects.length === 0 ? (
-          <div className="border border-dashed border-border p-16 text-center">
-            <p className="text-muted-foreground text-sm mb-6">No listings yet.</p>
-            <button onClick={() => nav('/projects/new')} className="px-6 py-3 bg-brand text-white text-xs uppercase tracking-widest font-bold hover:brightness-110 transition-all">Create your first listing</button>
+          <div className="sylva-dock p-16 rounded-[24px] text-center">
+            <p className="text-white/60 text-sm font-light mb-6">No listings yet.</p>
+            <button
+              onClick={() => nav('/projects/new')}
+              className="sylva-paper-pill px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-medium cursor-pointer"
+            >
+              Create your first listing
+            </button>
           </div>
         ) : (
           <div className="space-y-3">
             {projects.map((p) => (
-              <div key={p.id} className="bg-card border border-border p-4 flex items-center justify-between">
+              <div key={p.id} className="sylva-dock rounded-[20px] p-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <div className="font-medium">{p.title}</div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-widest mt-1">{p.location} · {p.status}</div>
+                  <div className="font-normal text-base text-white">{p.title}</div>
+                  <div className="text-[11px] text-white/55 uppercase tracking-[0.14em] mt-1">
+                    {p.location || 'Location TBA'} · <span className="text-[#b7cca8]">{p.status}</span>
+                  </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  {p.status === 'published' && <Link to={`/projects/${p.slug}`} className="text-xs uppercase tracking-widest text-muted-foreground hover:text-white transition-colors">View</Link>}
-                  <Link to={`/projects/${p.id}/edit`} className="px-4 py-2 border border-border text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition-all">Edit</Link>
-                  <button onClick={() => del(p.id)} className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-destructive transition-colors">Delete</button>
+                  {p.status === 'published' && (
+                    <Link
+                      to={`/projects/${p.slug}`}
+                      className="px-4 py-2 rounded-full bg-white/[0.06] text-[10px] uppercase tracking-[0.14em] text-white/75 hover:text-white hover:bg-white/[0.12] transition-colors"
+                    >
+                      View
+                    </Link>
+                  )}
+                  <Link
+                    to={`/projects/${p.id}/edit`}
+                    className="sylva-paper-pill px-4 py-2 text-[10px] uppercase tracking-[0.14em] font-medium"
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    onClick={() => del(p.id)}
+                    className="px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-white/50 hover:text-red-400 transition-colors cursor-pointer"
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
             ))}
