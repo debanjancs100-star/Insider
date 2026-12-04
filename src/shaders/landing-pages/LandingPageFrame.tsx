@@ -126,7 +126,49 @@ export function LandingPageFrame({
   title,
 }: LandingPageFrameProps) {
   const [ready, setReady] = useState(false);
+  const [resolvedSrc, setResolvedSrc] = useState<string | undefined>(srcDoc ? undefined : sourceUrl);
   const frameRef = useRef<HTMLIFrameElement>(null);
+
+  // Resolve sourceUrl via fetch + same-origin Blob URL when Amplify's SPA
+  // rewrite intercepts .html requests and returns the app's index.html shell.
+  useEffect(() => {
+    if (srcDoc || !sourceUrl) {
+      setResolvedSrc(undefined);
+      return;
+    }
+
+    let cancelled = false;
+    let blobUrl: string | null = null;
+
+    async function resolveFrameUrl() {
+      try {
+        let res = await fetch(sourceUrl);
+        let html = res.ok ? await res.text() : "";
+        const isSpaFallback = !html.includes("three.min.js") && sourceUrl.endsWith("/inner-green-3d.html");
+        if (isSpaFallback) {
+          res = await fetch("/landing-pages/inner-green-assets/inner-green-3d.txt");
+          html = res.ok ? await res.text() : html;
+        }
+        if (cancelled) return;
+        if (isSpaFallback && html.includes("three.min.js")) {
+          const baseHref = new URL("/landing-pages/", window.location.origin).href;
+          const withBase = html.replace(/<head([^>]*)>/i, `<head$1><base href="${baseHref}">`);
+          blobUrl = URL.createObjectURL(new Blob([withBase], { type: "text/html" }));
+          setResolvedSrc(blobUrl);
+        } else {
+          setResolvedSrc(sourceUrl);
+        }
+      } catch {
+        if (!cancelled) setResolvedSrc(sourceUrl);
+      }
+    }
+
+    resolveFrameUrl();
+    return () => {
+      cancelled = true;
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+    };
+  }, [sourceUrl, srcDoc]);
 
   // Re-applied on every change; the load handler covers the first paint and
   // any navigation the page does inside its own frame.
@@ -146,7 +188,7 @@ export function LandingPageFrame({
       <iframe
         ref={frameRef}
         title={title}
-        {...(srcDoc ? { srcDoc } : { src: sourceUrl })}
+        {...(srcDoc ? { srcDoc } : resolvedSrc ? { src: resolvedSrc } : {})}
         sandbox={srcDoc ? SRCDOC_FRAME_SANDBOX : URL_FRAME_SANDBOX}
         loading="eager"
         onLoad={(event) => {
