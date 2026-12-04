@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { SiteNav } from '../components/SiteNav';
 import { SiteFooter } from '../components/SiteFooter';
 import { ProjectCard } from '../components/ProjectCard';
+import { MovableShowcase } from '../components/MovableShowcase';
 import { api } from '../lib/amplify';
 import { useAsync } from '../lib/hooks';
 import { LandingPageFrame } from '../shaders/landing-pages/LandingPageFrame';
@@ -49,10 +50,18 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#383b34] text-white">
-      <title>INSIDER — Architectural marketplace for off-plan real estate</title>
+      <title>INSIDER — Private access to tomorrow's landmark residences</title>
 
       {/* ── Sylva Living Green full-viewport hero ── */}
       <section className="relative h-screen min-h-[680px] overflow-hidden border-b border-white/10">
+        {/* Subtle giant INSIDER watermark behind the 3D scene (Sylva-style) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute left-2 md:left-6 -bottom-6 md:-bottom-10 z-[1] text-[22vw] md:text-[18vw] leading-[0.8] font-normal tracking-[0.12em] text-white/[0.055] whitespace-nowrap"
+        >
+          INSIDER
+        </div>
+
         {/* Three.js living-green world fills the entire hero area */}
         <LandingPageFrame
           title="Sylva — Into the living world"
@@ -66,7 +75,7 @@ export default function Home() {
           className="absolute inset-0 pointer-events-none z-[1]"
           style={{
             background:
-              'radial-gradient(72% 44% at 50% 115%, rgba(238,243,231,0.22) 0%, rgba(238,243,231,0.05) 48%, rgba(56,59,52,0) 82%), linear-gradient(180deg, rgba(24,28,20,0.24) 0%, rgba(24,28,20,0.04) 42%, rgba(24,28,20,0.32) 100%)',
+              'radial-gradient(72% 44% at 50% 115%, rgba(238,243,231,0.22) 0%, rgba(238,243,231,0.05) 48%, rgba(56,59,52,0) 82%), linear-gradient(180deg, rgba(24,28,20,0.26) 0%, rgba(24,28,20,0.04) 42%, rgba(24,28,20,0.34) 100%)',
           }}
         />
 
@@ -85,25 +94,30 @@ export default function Home() {
           </div>
 
           {/* Upper-mid hero copy — positioned higher with generous breathing room over the 3D scene */}
-          <div className="flex-1 flex flex-col justify-between max-w-[1440px] w-full mx-auto px-6 md:px-10 pt-10 md:pt-16 pb-8 md:pb-10">
+          <div className="flex-1 flex flex-col justify-between max-w-[1440px] w-full mx-auto px-6 md:px-10 pt-10 md:pt-14 pb-8 md:pb-10">
             <div className="pointer-events-auto max-w-2xl">
-              <p
-                className="text-[#b7cca8] text-[11px] font-medium uppercase tracking-[0.22em] mb-4"
-                style={{ textShadow: '0 2px 14px rgba(10,14,8,0.65)' }}
-              >
-                Marketplace of Building Intent
-              </p>
+              {/* Prominent INSIDER wordmark badge */}
+              <div className="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/15 backdrop-blur-md mb-5 shadow-[0_6px_20px_rgba(10,14,8,0.28)]">
+                <span className="text-xs font-semibold uppercase tracking-[0.26em] text-[#eef1e7]">
+                  INSIDER
+                </span>
+                <span className="w-1 h-1 rounded-full bg-[#b7cca8]" aria-hidden="true" />
+                <span className="text-[10px] font-normal uppercase tracking-[0.18em] text-[#b7cca8]">
+                  Private Off-Plan Marketplace
+                </span>
+              </div>
+
               <h1
                 className="text-4xl sm:text-5xl lg:text-[64px] leading-[1.03] font-light tracking-[-0.02em] text-white mb-5"
                 style={{ textShadow: '0 4px 28px rgba(10,14,8,0.55)' }}
               >
-                Preview the buildings that don't yet exist.
+                Private access to tomorrow's landmark residences.
               </h1>
               <p
-                className="max-w-md text-white/75 text-sm md:text-[15.5px] leading-relaxed font-light mb-8"
+                className="max-w-lg text-white/75 text-sm md:text-[15.5px] leading-relaxed font-light mb-8"
                 style={{ textShadow: '0 2px 14px rgba(10,14,8,0.65)' }}
               >
-                The curated marketplace for pre-construction developments. Explore floor plans in 3D, launch full walkthroughs, and reserve residences before the crane leaves the site.
+                Explore unbuilt residences in real-time 3D, walk through Unreal Engine interiors, and reserve directly with verified developers before public release.
               </p>
               <div className="flex flex-wrap items-center gap-3.5">
                 <a
@@ -143,20 +157,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Trust pillars ── */}
-      <section className="max-w-[1440px] mx-auto px-6 md:px-10 py-14 md:py-16 border-b border-white/10 grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[
-          { n: '01', t: 'Verified developer', d: 'Every account is reviewed. Only the project owner can post, update, or replace assets.' },
-          { n: '02', t: '3D at source', d: "Native GLB models and walkthrough links stream from the developer's own upload — never third-party mockups." },
-          { n: '03', t: 'Reserve early', d: 'Contact developers directly with pricing, timeline, and unit availability before public launch.' },
-        ].map((s) => (
-          <div key={s.n} className="sylva-dock p-6 md:p-7">
-            <p className="text-[#b7cca8] text-[11px] font-medium tracking-[0.2em]">{s.n}</p>
-            <h4 className="text-xl font-light tracking-tight text-white mt-3 mb-2">{s.t}</h4>
-            <p className="text-sm font-light text-white/65 leading-relaxed">{s.d}</p>
-          </div>
-        ))}
-      </section>
+      {/* ── Interactive 3D movable architectural showcase ── */}
+      <MovableShowcase projects={projects} />
 
       {/* ── Marketplace grid ── */}
       <section id="marketplace" className="max-w-[1440px] mx-auto px-6 md:px-10 py-14 md:py-16">
