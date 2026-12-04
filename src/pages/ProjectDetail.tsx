@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SiteNav } from '../components/SiteNav';
 import { SiteFooter } from '../components/SiteFooter';
@@ -7,22 +7,146 @@ import { api, type GalleryItem } from '../lib/amplify';
 import { preloadModelViewer, useAsync, useMediaUrl } from '../lib/hooks';
 import { formatDate, formatMoneyRange } from '../lib/format';
 
-function GalleryImage({ item }: { item: GalleryItem }) {
+function GalleryImage({ item, onOpen }: { item: GalleryItem; onOpen: () => void }) {
   const url = useMediaUrl(item.path);
   return (
-    <figure className="bg-card border border-white/12 rounded-[22px] overflow-hidden">
-      {url ? (
-        <img src={url} alt={item.caption ?? ''} className="w-full aspect-[4/3] object-cover" />
-      ) : (
-        <div className="w-full aspect-[4/3] bg-surface" />
-      )}
+    <figure className="group bg-card border border-white/12 rounded-[22px] overflow-hidden">
+      <button
+        type="button"
+        onClick={onOpen}
+        disabled={!url}
+        className="relative block w-full aspect-[4/3] bg-surface overflow-hidden cursor-zoom-in disabled:cursor-default focus:outline-none"
+        aria-label={item.caption ? `Expand ${item.caption}` : 'Expand gallery image'}
+      >
+        {url ? (
+          <>
+            <img
+              src={url}
+              alt={item.caption ?? ''}
+              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+            />
+            <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-[#23261f]/75 backdrop-blur-md border border-white/15 text-[10px] uppercase tracking-[0.14em] text-white/90 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+              Expand
+            </span>
+          </>
+        ) : (
+          <div className="w-full h-full bg-surface" />
+        )}
+      </button>
       {item.caption && <figcaption className="p-4 text-xs font-light text-white/70">{item.caption}</figcaption>}
     </figure>
   );
 }
 
+function GalleryLightbox({
+  items,
+  index,
+  onClose,
+  onChange,
+}: {
+  items: GalleryItem[];
+  index: number;
+  onClose: () => void;
+  onChange: (next: number) => void;
+}) {
+  const item = items[index];
+  const url = useMediaUrl(item?.path);
+  const hasMultiple = items.length > 1;
+  const prev = () => onChange((index - 1 + items.length) % items.length);
+  const next = () => onChange((index + 1) % items.length);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (hasMultiple && e.key === 'ArrowLeft') onChange((index - 1 + items.length) % items.length);
+      else if (hasMultiple && e.key === 'ArrowRight') onChange((index + 1) % items.length);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [index, items.length, hasMultiple, onClose, onChange]);
+
+  if (!item) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Image gallery preview"
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-[#141712]/90 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-8"
+    >
+      {/* Top bar */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-6xl flex items-center justify-between mb-4"
+      >
+        <span className="text-[11px] uppercase tracking-[0.18em] text-white/60 font-medium">
+          {index + 1} / {items.length}
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="sylva-dock px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.16em] text-white/85 hover:text-white cursor-pointer"
+        >
+          Close ✕
+        </button>
+      </div>
+
+      {/* Image stage */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex items-center justify-center max-w-6xl w-full"
+      >
+        {hasMultiple && (
+          <button
+            type="button"
+            onClick={prev}
+            aria-label="Previous image"
+            className="sylva-dock absolute left-2 md:left-4 z-10 w-11 h-11 rounded-full grid place-items-center text-white/85 hover:text-white cursor-pointer"
+          >
+            ←
+          </button>
+        )}
+
+        {url ? (
+          <img
+            src={url}
+            alt={item.caption ?? ''}
+            className="max-h-[78vh] max-w-full object-contain rounded-[24px] shadow-[0_32px_90px_rgba(0,0,0,0.55)] border border-white/10"
+          />
+        ) : (
+          <div className="w-full max-w-3xl aspect-[4/3] rounded-[24px] bg-[#242821] grid place-items-center text-xs uppercase tracking-[0.18em] text-white/50">
+            Loading image…
+          </div>
+        )}
+
+        {hasMultiple && (
+          <button
+            type="button"
+            onClick={next}
+            aria-label="Next image"
+            className="sylva-dock absolute right-2 md:right-4 z-10 w-11 h-11 rounded-full grid place-items-center text-white/85 hover:text-white cursor-pointer"
+          >
+            →
+          </button>
+        )}
+      </div>
+
+      {item.caption && (
+        <p
+          onClick={(e) => e.stopPropagation()}
+          className="mt-4 text-sm font-light text-white/80 text-center max-w-2xl"
+        >
+          {item.caption}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function ProjectDetail() {
   const { slug = '' } = useParams();
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   useEffect(() => { preloadModelViewer(); }, []);
   const { data, loading, error } = useAsync(() => api.getPublished(slug), [slug]);
 
@@ -129,7 +253,9 @@ export default function ProjectDetail() {
                 Interior gallery
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {project.gallery.map((g) => <GalleryImage key={g.path} item={g} />)}
+                {project.gallery.map((g, i) => (
+                  <GalleryImage key={g.path} item={g} onOpen={() => setLightboxIndex(i)} />
+                ))}
               </div>
             </div>
           )}
@@ -173,6 +299,14 @@ export default function ProjectDetail() {
         </aside>
       </div>
       <SiteFooter />
+      {lightboxIndex !== null && (
+        <GalleryLightbox
+          items={project.gallery}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onChange={setLightboxIndex}
+        />
+      )}
     </div>
   );
 }
