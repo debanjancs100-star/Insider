@@ -1,9 +1,10 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SiteNav } from '../components/SiteNav';
 import { SiteFooter } from '../components/SiteFooter';
 import { ThreeDViewer } from '../components/ThreeDViewer';
 import { api, type GalleryItem } from '../lib/amplify';
-import { useAsync, useMediaUrl } from '../lib/hooks';
+import { preloadModelViewer, useAsync, useMediaUrl } from '../lib/hooks';
 import { formatDate, formatMoneyRange } from '../lib/format';
 
 function GalleryImage({ item }: { item: GalleryItem }) {
@@ -22,6 +23,7 @@ function GalleryImage({ item }: { item: GalleryItem }) {
 
 export default function ProjectDetail() {
   const { slug = '' } = useParams();
+  useEffect(() => { preloadModelViewer(); }, []);
   const { data, loading, error } = useAsync(() => api.getPublished(slug), [slug]);
 
   if (loading) {

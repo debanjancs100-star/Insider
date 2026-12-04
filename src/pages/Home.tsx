@@ -158,7 +158,7 @@ export default function Home() {
       </section>
 
       {/* ── Interactive 3D movable architectural showcase ── */}
-      <MovableShowcase projects={projects} />
+      <MovableShowcase />
 
       {/* ── Marketplace grid ── */}
       <section id="marketplace" className="max-w-[1440px] mx-auto px-6 md:px-10 py-14 md:py-16">

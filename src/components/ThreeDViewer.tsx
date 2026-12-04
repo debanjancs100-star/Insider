@@ -1,12 +1,42 @@
 import { createElement, useEffect, useRef, useState } from 'react';
-import { useMediaUrl } from '../lib/hooks';
+import { preloadModelViewer, useMediaUrl } from '../lib/hooks';
 
 export function ThreeDViewer({ modelPath, walkthroughUrl, title }: { modelPath: string | null; walkthroughUrl: string | null; title: string }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<HTMLElement | null>(null);
   const [fs, setFs] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const src = useMediaUrl(modelPath);
 
-  useEffect(() => { if (modelPath) import('@google/model-viewer'); }, [modelPath]);
+  useEffect(() => {
+    if (modelPath) preloadModelViewer();
+  }, [modelPath]);
+
+  useEffect(() => {
+    setLoaded(false);
+    setProgress(0);
+  }, [src]);
+
+  useEffect(() => {
+    const el = viewerRef.current;
+    if (!el || !src) return;
+    const onProgress = (e: Event) => {
+      const pct = Math.round(((e as CustomEvent<{ totalProgress: number }>).detail?.totalProgress ?? 0) * 100);
+      setProgress(pct);
+    };
+    const onLoad = () => {
+      setProgress(100);
+      setLoaded(true);
+    };
+    el.addEventListener('progress', onProgress);
+    el.addEventListener('load', onLoad);
+    return () => {
+      el.removeEventListener('progress', onProgress);
+      el.removeEventListener('load', onLoad);
+    };
+  }, [src]);
+
   useEffect(() => {
     const on = () => setFs(!!document.fullscreenElement);
     document.addEventListener('fullscreenchange', on);
@@ -32,10 +62,44 @@ export function ThreeDViewer({ modelPath, walkthroughUrl, title }: { modelPath: 
         </div>
         <div className="flex-1 relative overflow-hidden bg-[#242821]">
           {src ? (
-            createElement('model-viewer', {
-              src, alt: `3D model of ${title}`, 'camera-controls': true, 'auto-rotate': true,
-              'shadow-intensity': '1', exposure: '0.9', style: { width: '100%', height: '100%', backgroundColor: 'transparent' },
-            })
+            <>
+              {createElement('model-viewer', {
+                ref: viewerRef,
+                src,
+                alt: `3D model of ${title}`,
+                loading: 'eager',
+                reveal: 'auto',
+                'interaction-prompt': 'none',
+                'camera-controls': true,
+                'auto-rotate': true,
+                'shadow-intensity': '0.6',
+                exposure: '0.95',
+                style: {
+                  width: '100%',
+                  height: '100%',
+                  backgroundColor: 'transparent',
+                  opacity: loaded ? 1 : 0,
+                  transition: 'opacity 300ms ease',
+                },
+              })}
+              {!loaded && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-8 pointer-events-none">
+                  <span className="text-[11px] font-normal uppercase tracking-[0.2em] text-white/65">
+                    {progress > 0 ? `Streaming 3D model… ${progress}%` : 'Initializing 3D viewport…'}
+                  </span>
+                  <div className="w-48 h-1 rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full bg-[#b7cca8] transition-all duration-200"
+                      style={{ width: `${Math.max(progress, 8)}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+            </>
+          ) : modelPath ? (
+            <div className="absolute inset-0 grid place-items-center">
+              <span className="text-[11px] font-normal uppercase tracking-[0.2em] text-white/55">Preparing 3D stream…</span>
+            </div>
           ) : (
             <div className="absolute inset-0 grid place-items-center">
               <span className="text-[11px] font-normal uppercase tracking-[0.2em] text-white/45">Awaiting 3D model</span>

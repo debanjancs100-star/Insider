@@ -1,15 +1,18 @@
 import { Link } from 'react-router-dom';
-import { useMediaUrl } from '../lib/hooks';
+import { preloadModelViewer, useMediaUrl } from '../lib/hooks';
 import { formatMoneyRange } from '../lib/format';
 import type { Listing } from '../lib/amplify';
 
 export function ProjectCard({ project }: { project: Listing }) {
   const cover = useMediaUrl(project.coverPath);
   const has3D = Boolean(project.hasModel);
+  const warm = () => { if (has3D) preloadModelViewer(); };
 
   return (
     <Link
       to={`/projects/${project.slug}`}
+      onMouseEnter={warm}
+      onFocus={warm}
       className="group block bg-[#f2f3ef] text-[#23261f] p-4 sm:p-5 rounded-[28px] shadow-[0_24px_60px_rgba(16,21,13,0.28)] hover:shadow-[0_32px_72px_rgba(16,21,13,0.42)] hover:-translate-y-1 transition-all duration-500"
     >
       <div className="relative w-full aspect-[4/3] bg-[#dfe3d8] rounded-[20px] mb-5 overflow-hidden">

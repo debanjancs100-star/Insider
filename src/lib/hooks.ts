@@ -2,6 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getUrl, uploadData } from 'aws-amplify/storage';
 import { fetchAuthSession } from 'aws-amplify/auth';
 
+const mediaUrlCache = new Map<string, { url: string; exp: number }>();
+let modelViewerPromise: Promise<unknown> | null = null;
+
+/** Preload the @google/model-viewer bundle once so 3D viewports open without JS waterfall delay. */
+export function preloadModelViewer() {
+  if (!modelViewerPromise) {
+    modelViewerPromise = import('@google/model-viewer');
+  }
+  return modelViewerPromise;
+}
+
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
   const [state, setState] = useState<{ data: T | undefined; error: Error | null; loading: boolean }>({ data: undefined, error: null, loading: true });
   const fnRef = useRef(fn);
@@ -20,9 +31,15 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
   return { ...state, reload: run };
 }
 
-/** Short-lived S3 URL for a path under media/. Supports http/https fallback. */
+/** Short-lived S3 URL for a path under media/, with in-memory caching. */
 export function useMediaUrl(path?: string | null) {
-  const [url, setUrl] = useState<string | null>(null);
+  const [url, setUrl] = useState<string | null>(() => {
+    if (typeof path !== 'string' || !path) return null;
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    const cached = mediaUrlCache.get(path);
+    return cached && cached.exp > Date.now() ? cached.url : null;
+  });
+
   useEffect(() => {
     let live = true;
     if (typeof path !== 'string' || !path) { setUrl(null); return; }
@@ -31,8 +48,17 @@ export function useMediaUrl(path?: string | null) {
       return;
     }
     if (!path.startsWith('media/')) { setUrl(null); return; }
+    const cached = mediaUrlCache.get(path);
+    if (cached && cached.exp > Date.now()) {
+      setUrl(cached.url);
+      return;
+    }
     getUrl({ path, options: { expiresIn: 3600 } }).then(
-      (r) => live && setUrl(r.url.toString()),
+      (r) => {
+        const nextUrl = r.url.toString();
+        mediaUrlCache.set(path, { url: nextUrl, exp: Date.now() + 3000 * 1000 });
+        if (live) setUrl(nextUrl);
+      },
       () => live && setUrl(null),
     );
     return () => { live = false; };
